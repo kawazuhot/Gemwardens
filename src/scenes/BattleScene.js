@@ -52,6 +52,15 @@ class BattleScene {
       <div class="intro-fade" data-intro-fade></div>
       <div class="countdown-overlay" data-countdown-overlay></div>
     `;
+    this.skillCardsElement = root.querySelector("[data-skill-cards]");
+    this.hitEffectElement = root.querySelector("[data-hit-effect]");
+    this.comboBonusElement = root.querySelector("[data-combo-bonus-popup]");
+    this.buffStatusElement = root.querySelector("[data-buff-status]");
+    this.countdownElement = root.querySelector("[data-countdown-overlay]");
+    this.battleEndOverlayElement = root.querySelector("[data-battle-end-overlay]");
+    this.guardBreakCards = [];
+    this.lastGuardBreakReady = null;
+    this.lastBuffText = "";
     this.hud = new Hud(root, gameConfig);
     this.toast = new ToastMessage(root);
     this.enemyController = new EnemyController(root, this.enemy, this.stage);
@@ -188,7 +197,9 @@ class BattleScene {
         this.context.audio.play("slashSmall", 0.42);
         card.classList.add("skill-card-selected");
         this.context.input.cancelCurrentGesture();
-        this.root.querySelector("[data-skill-cards]").replaceChildren();
+        this.skillCardsElement.replaceChildren();
+        this.guardBreakCards = [];
+        this.lastGuardBreakReady = null;
         this.hud.update(this.state);
       }
       return;
@@ -258,7 +269,7 @@ class BattleScene {
 
   resetDragPreviews() {
     this.taskController?.resetDrag();
-    this.root.querySelectorAll("[data-skill-side]").forEach((card) => this.resetSkillDrag(card));
+    this.skillCardsElement.querySelectorAll("[data-skill-side]").forEach((card) => this.resetSkillDrag(card));
   }
 
   trySkillFlick(flick) {
@@ -269,7 +280,9 @@ class BattleScene {
     if (activated) {
       this.context.audio.play("slashSmall", 0.42);
       card.classList.add("skill-card-selected");
-      this.root.querySelector("[data-skill-cards]").replaceChildren();
+      this.skillCardsElement.replaceChildren();
+      this.guardBreakCards = [];
+      this.lastGuardBreakReady = null;
       this.hud.update(this.state);
     }
     return true;
@@ -295,23 +308,28 @@ class BattleScene {
   }
 
   updateSkillCardAvailability() {
-    this.root.querySelectorAll("[data-skill-id='guard_break']").forEach((card) => {
-      const ready = this.canUseGuardBreak();
+    if (!this.guardBreakCards.length) return;
+    const ready = this.canUseGuardBreak();
+    if (ready === this.lastGuardBreakReady) return;
+    this.lastGuardBreakReady = ready;
+    this.guardBreakCards.forEach((card) => {
       card.classList.toggle("skill-card-locked", !ready);
       card.classList.toggle("skill-card-ready", ready);
     });
   }
 
   updateBuffStatus() {
-    const element = this.root.querySelector("[data-buff-status]");
     const multiHitBoost = this.skillController.getMultiHitBoost();
+    const text = multiHitBoost ? `連撃強化中 ${Math.ceil(multiHitBoost.remaining)}秒` : "";
+    if (text === this.lastBuffText) return;
+    this.lastBuffText = text;
     if (!multiHitBoost) {
-      element.textContent = "";
-      element.classList.remove("is-active");
+      this.buffStatusElement.textContent = "";
+      this.buffStatusElement.classList.remove("is-active");
       return;
     }
-    element.textContent = `連撃強化中 ${Math.ceil(multiHitBoost.remaining)}秒`;
-    element.classList.add("is-active");
+    this.buffStatusElement.textContent = text;
+    this.buffStatusElement.classList.add("is-active");
   }
 
   applySkillDamage(amount, reactionType = "large", direction = "center") {
@@ -387,7 +405,7 @@ class BattleScene {
     if (!options.skipAttackSound) this.playAttackSound(reactionType);
     this.slashEffectController.playSlash({ direction, power: reactionType, angleOffset: options.angleOffset ?? 0 });
     if (options.playReaction !== false) this.enemyController.playHitReaction({ type: reactionType, direction });
-    const effect = this.root.querySelector("[data-hit-effect]");
+    const effect = this.hitEffectElement;
     effect.textContent = options.hitLabel ?? (reactionType === "large" ? `-${damage}!` : `+${damage}`);
     effect.classList.remove("hit-pop", "big");
     if (reactionType === "large") effect.classList.add("big");
@@ -398,7 +416,7 @@ class BattleScene {
   }
 
   showComboBonusPopup(comboBonus) {
-    const popup = this.root.querySelector("[data-combo-bonus-popup]");
+    const popup = this.comboBonusElement;
     popup.textContent = `${comboBonus.combo}Combo!! ×${comboBonus.multiplier.toFixed(1)}`;
     popup.dataset.color = comboBonus.colorType;
     popup.classList.remove("combo-bonus-pop");
@@ -443,7 +461,7 @@ class BattleScene {
   startCountdown() {
     this.state.battlePhase = "countdown";
     this.root.classList.add("battle-countdown");
-    const overlay = this.root.querySelector("[data-countdown-overlay]");
+    const overlay = this.countdownElement;
     const steps = [
       { text: "3", duration: 1000 },
       { text: "2", duration: 1000 },
@@ -468,7 +486,7 @@ class BattleScene {
     this.state.battlePhase = "playing";
     this.root.classList.remove("battle-intro", "battle-countdown");
     this.root.classList.add("battle-playing");
-    this.root.querySelector("[data-countdown-overlay]").textContent = "";
+    this.countdownElement.textContent = "";
     this.taskController.next();
     this.hud.update(this.state);
   }
@@ -480,11 +498,13 @@ class BattleScene {
   }
 
   renderSkillCandidates() {
-    const cards = this.root.querySelector("[data-skill-cards]");
+    const cards = this.skillCardsElement;
     cards.replaceChildren();
     this.skillController.prepareCandidates().forEach((skill, index) => {
       cards.append(renderSkillCard(skill, index === 0 ? "left" : "right"));
     });
+    this.guardBreakCards = Array.from(cards.querySelectorAll("[data-skill-id='guard_break']"));
+    this.lastGuardBreakReady = null;
     this.updateSkillCardAvailability();
   }
 
@@ -520,11 +540,13 @@ class BattleScene {
     this.taskController.clearDisplay();
     this.enemyController.endStoneCurse();
     this.enemyController.setInterferenceActive(false);
-    this.root.querySelector("[data-skill-cards]").replaceChildren();
+    this.skillCardsElement.replaceChildren();
+    this.guardBreakCards = [];
+    this.lastGuardBreakReady = null;
   }
 
   showBattleEndOverlay(result) {
-    const overlay = this.root.querySelector("[data-battle-end-overlay]");
+    const overlay = this.battleEndOverlayElement;
     const isClear = result === "clear";
     overlay.replaceChildren();
     overlay.className = `battle-end-overlay ${isClear ? "clear" : "timeup"}`;
@@ -546,7 +568,8 @@ class BattleScene {
   }
 
   spawnDefeatParticles(overlay) {
-    for (let i = 0; i < 34; i += 1) {
+    const count = navigator.maxTouchPoints > 0 ? 18 : 34;
+    for (let i = 0; i < count; i += 1) {
       const particle = document.createElement("b");
       particle.className = i % 4 === 0 ? "defeat-stone-particle" : "defeat-light-particle";
       const angle = Math.random() * Math.PI * 2;

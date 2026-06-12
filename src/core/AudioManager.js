@@ -1,8 +1,11 @@
 class AudioManager {
   constructor(config = {}) {
     this.config = config;
-    this.sounds = {};
+    this.sources = {};
+    this.htmlPools = {};
     this.indices = {};
+    this.buffers = {};
+    this.loading = {};
     this.context = null;
     this.unlocked = false;
     this.load();
@@ -10,11 +13,12 @@ class AudioManager {
 
   load() {
     const se = this.config.se ?? {};
-    const poolSize = this.config.poolSize ?? 5;
+    const poolSize = this.config.poolSize ?? 3;
     Object.entries(se).forEach(([id, entry]) => {
       const src = this.pickSource(entry);
       const size = this.config.poolSizes?.[id] ?? poolSize;
-      this.sounds[id] = Array.from({ length: size }, () => this.createAudio(src));
+      this.sources[id] = src;
+      this.htmlPools[id] = Array.from({ length: size }, () => this.createAudio(src));
       this.indices[id] = 0;
     });
   }
@@ -38,7 +42,7 @@ class AudioManager {
     if (this.unlocked) return;
     this.unlocked = true;
     this.resumeContext();
-    Object.values(this.sounds).flat().forEach((audio) => this.primeAudio(audio));
+    Object.keys(this.sources).forEach((id) => this.loadBuffer(id));
   }
 
   resumeContext() {
@@ -50,30 +54,50 @@ class AudioManager {
     }
   }
 
-  primeAudio(audio) {
-    audio.load();
-    const previousMuted = audio.muted;
-    audio.muted = true;
-    audio.currentTime = 0;
-    const promise = audio.play();
-    if (promise) {
-      promise
-        .then(() => {
-          audio.pause();
-          audio.currentTime = 0;
-          audio.muted = previousMuted;
-        })
-        .catch(() => {
-          audio.muted = previousMuted;
-        });
-    } else {
-      audio.muted = previousMuted;
-    }
+  loadBuffer(id) {
+    if (!this.context || this.buffers[id] !== undefined || this.loading[id]) return;
+    const src = this.sources[id];
+    this.loading[id] = fetch(src)
+      .then((response) => {
+        if (!response.ok) throw new Error(`Audio load failed: ${src}`);
+        return response.arrayBuffer();
+      })
+      .then((data) => this.context.decodeAudioData(data))
+      .then((buffer) => {
+        this.buffers[id] = buffer;
+      })
+      .catch(() => {
+        this.buffers[id] = null;
+      })
+      .finally(() => {
+        this.loading[id] = null;
+      });
   }
 
   play(id, volume = 1) {
-    const pool = this.sounds[id];
-    if (!pool || !this.unlocked) return;
+    if (!this.unlocked) return;
+    this.resumeContext();
+    if (this.buffers[id] && this.context) {
+      this.playBuffer(id, volume);
+      return;
+    }
+    if (this.buffers[id] === undefined && !this.loading[id]) this.loadBuffer(id);
+    this.playHtmlAudio(id, volume);
+  }
+
+  playBuffer(id, volume) {
+    const source = this.context.createBufferSource();
+    const gain = this.context.createGain();
+    source.buffer = this.buffers[id];
+    gain.gain.value = Math.max(0, Math.min(1, volume));
+    source.connect(gain);
+    gain.connect(this.context.destination);
+    source.start(0);
+  }
+
+  playHtmlAudio(id, volume) {
+    const pool = this.htmlPools[id];
+    if (!pool) return;
     const index = this.indices[id] % pool.length;
     this.indices[id] = (index + 1) % pool.length;
     const audio = pool[index];

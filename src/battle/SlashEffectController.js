@@ -3,7 +3,8 @@ class SlashEffectController {
     this.root = root;
     this.layer = root.querySelector("[data-slash-layer]");
     this.config = config;
-    this.effectScale = navigator.maxTouchPoints > 0 ? 0.55 : 1;
+    this.effectScale = navigator.maxTouchPoints > 0 ? 0.35 : 1;
+    this.maxChildren = navigator.maxTouchPoints > 0 ? 42 : 90;
   }
 
   playSlash({ direction = "right", power = "small", angleOffset = 0 } = {}) {
@@ -18,6 +19,7 @@ class SlashEffectController {
   }
 
   createSlash(direction, power, settings, index, angleOffset = 0) {
+    this.pruneLayer();
     const slash = document.createElement("div");
     slash.className = `slash-effect ${power}`;
     const motion = this.getMotion(direction, index);
@@ -42,6 +44,7 @@ class SlashEffectController {
   }
 
   createImpactParticles(power, settings) {
+    this.pruneLayer();
     const spark = document.createElement("div");
     spark.className = `slash-spark ${power}`;
     spark.style.setProperty("--spark-duration", `${settings.durationMs}ms`);
@@ -121,6 +124,12 @@ class SlashEffectController {
 
   scaledCount(count, min = 1) {
     return Math.max(min, Math.round(count * this.effectScale));
+  }
+
+  pruneLayer() {
+    while (this.layer.childElementCount > this.maxChildren) {
+      this.layer.firstElementChild?.remove();
+    }
   }
 
   getMotion(direction, index) {
