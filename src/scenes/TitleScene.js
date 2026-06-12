@@ -23,7 +23,6 @@ class TitleScene {
       button.disabled = true;
       button.classList.add("is-pressing");
       this.context.audio.unlock();
-      this.context.audio.play("slashSmall", 0.34);
       window.setTimeout(() => this.context.game.go(StageSelectScene), 130);
     });
   }
