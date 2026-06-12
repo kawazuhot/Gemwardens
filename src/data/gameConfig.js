@@ -8,6 +8,14 @@ const gameConfig = {
   flickMinDistance: 88,
   flickMaxDurationMs: 700,
   audio: {
+    poolSize: 4,
+    poolSizes: {
+      slashSmall: 8,
+      slashMedium: 6,
+      spBigDamageSlash: 2,
+      spGuardBreak: 2,
+      groundRumbleImpact: 2,
+    },
     se: {
       slashSmall: "assets/audio/se/slash_small.mp3",
       slashMedium: "assets/audio/se/slash_medium.mp3",

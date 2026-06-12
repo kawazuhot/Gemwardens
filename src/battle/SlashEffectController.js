@@ -3,6 +3,7 @@ class SlashEffectController {
     this.root = root;
     this.layer = root.querySelector("[data-slash-layer]");
     this.config = config;
+    this.effectScale = navigator.maxTouchPoints > 0 ? 0.55 : 1;
   }
 
   playSlash({ direction = "right", power = "small", angleOffset = 0 } = {}) {
@@ -45,9 +46,10 @@ class SlashEffectController {
     spark.className = `slash-spark ${power}`;
     spark.style.setProperty("--spark-duration", `${settings.durationMs}ms`);
     spark.style.setProperty("--spark-size", `${power === "large" ? 132 : power === "medium" ? 96 : 70}px`);
-    for (let i = 0; i < settings.sparkCount; i += 1) {
+    const sparkCount = this.scaledCount(settings.sparkCount, 4);
+    for (let i = 0; i < sparkCount; i += 1) {
       const ray = document.createElement("i");
-      ray.style.setProperty("--spark-angle", `${(360 / settings.sparkCount) * i + Math.random() * 8}deg`);
+      ray.style.setProperty("--spark-angle", `${(360 / sparkCount) * i + Math.random() * 8}deg`);
       ray.style.setProperty("--spark-distance", `${power === "large" ? 56 + Math.random() * 22 : 30 + Math.random() * 14}px`);
       spark.append(ray);
     }
@@ -58,7 +60,7 @@ class SlashEffectController {
   }
 
   createTrailParticles(motion, power, settings) {
-    const count = power === "large" ? 18 : power === "medium" ? 10 : 7;
+    const count = this.scaledCount(power === "large" ? 18 : power === "medium" ? 10 : 7, 3);
     for (let i = 0; i < count; i += 1) {
       const particle = document.createElement("b");
       particle.className = `slash-trail-particle ${power}`;
@@ -78,7 +80,7 @@ class SlashEffectController {
   }
 
   createDustParticles(power, settings) {
-    const count = power === "large" ? 24 : power === "medium" ? 13 : 8;
+    const count = this.scaledCount(power === "large" ? 24 : power === "medium" ? 13 : 8, 4);
     for (let i = 0; i < count; i += 1) {
       const particle = document.createElement("b");
       particle.className = `slash-dust-particle ${power}`;
@@ -95,7 +97,7 @@ class SlashEffectController {
   }
 
   createStoneParticles(power) {
-    const count = power === "large" ? 10 : power === "medium" ? 5 : 3;
+    const count = this.scaledCount(power === "large" ? 10 : power === "medium" ? 5 : 3, 2);
     for (let i = 0; i < count; i += 1) {
       const shard = document.createElement("b");
       shard.className = `slash-stone-particle ${power}`;
@@ -115,6 +117,10 @@ class SlashEffectController {
     const baseAngle = Math.atan2(motion.travelY, motion.travelX) * (180 / Math.PI);
     const spread = power === "large" ? [-10, 10, 0][index] ?? 0 : 0;
     return baseAngle + spread;
+  }
+
+  scaledCount(count, min = 1) {
+    return Math.max(min, Math.round(count * this.effectScale));
   }
 
   getMotion(direction, index) {

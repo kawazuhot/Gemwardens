@@ -2905,3 +2905,27 @@ h1 {
     filter: brightness(var(--floor-flash-intensity, 1.25)) saturate(1.22) drop-shadow(0 0 24px rgba(167, 88, 255, 0.5));
   }
 }
+
+@media (pointer: coarse) {
+  .stage-air-particles,
+  .stage-visual-effect-purpleParticles,
+  .task-float-particles {
+    opacity: 0.12;
+  }
+
+  .stage-air-fog {
+    filter: blur(14px);
+  }
+
+  .stage-air-rise,
+  .stage-visual-effect-bossLowerMist,
+  .stage-visual-effect-bossContactShadow,
+  .stage-visual-effect-floorDepthMist {
+    filter: blur(12px);
+  }
+
+  .slash-dust-particle,
+  .slash-trail-particle {
+    opacity: 0.72;
+  }
+}
