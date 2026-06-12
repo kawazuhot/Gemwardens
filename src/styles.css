@@ -243,85 +243,6 @@ h1 {
   background-size: cover;
 }
 
-.stage-air-layer {
-  position: absolute;
-  z-index: 0;
-  left: 0;
-  right: 0;
-  top: 130px;
-  height: 560px;
-  overflow: hidden;
-  pointer-events: none;
-  user-select: none;
-  opacity: 1;
-}
-
-.stage-air-fog,
-.stage-air-rise,
-.stage-air-particles {
-  position: absolute;
-  pointer-events: none;
-}
-
-.stage-air-fog {
-  left: -80px;
-  right: -80px;
-  height: 250px;
-  filter: blur(22px);
-  mix-blend-mode: screen;
-}
-
-.stage-air-fog.fog-a {
-  top: 44px;
-  opacity: 0.15;
-  background:
-    radial-gradient(ellipse at 18% 58%, rgba(173, 177, 214, 0.32), transparent 35%),
-    radial-gradient(ellipse at 58% 48%, rgba(91, 82, 122, 0.28), transparent 42%),
-    linear-gradient(90deg, transparent 0%, rgba(116, 111, 145, 0.22) 32%, rgba(189, 191, 215, 0.16) 52%, transparent 92%);
-  animation: air-flow-left 14s ease-in-out infinite alternate;
-}
-
-.stage-air-fog.fog-b {
-  top: 168px;
-  opacity: 0.1;
-  background:
-    radial-gradient(ellipse at 34% 42%, rgba(128, 119, 152, 0.24), transparent 38%),
-    radial-gradient(ellipse at 72% 62%, rgba(196, 198, 218, 0.18), transparent 34%),
-    linear-gradient(90deg, transparent 6%, rgba(70, 75, 106, 0.18) 38%, rgba(164, 159, 190, 0.14) 68%, transparent 96%);
-  animation: air-flow-right 16s ease-in-out infinite alternate;
-}
-
-.stage-air-rise {
-  left: 40px;
-  right: 40px;
-  top: 250px;
-  height: 210px;
-  opacity: 0.16;
-  background:
-    radial-gradient(ellipse at 50% 90%, rgba(25, 21, 34, 0.72), rgba(82, 73, 104, 0.24) 34%, transparent 72%),
-    radial-gradient(ellipse at 24% 86%, rgba(134, 127, 156, 0.18), transparent 46%),
-    radial-gradient(ellipse at 75% 82%, rgba(139, 131, 164, 0.15), transparent 48%);
-  filter: blur(18px);
-  animation: air-rise 10s ease-in-out infinite;
-}
-
-.stage-air-particles {
-  left: 0;
-  right: 0;
-  top: 40px;
-  height: 420px;
-  opacity: 0.22;
-  background:
-    radial-gradient(circle at 12% 64%, rgba(211, 210, 226, 0.38) 0 1px, transparent 2.5px),
-    radial-gradient(circle at 25% 37%, rgba(132, 128, 159, 0.34) 0 1px, transparent 2.4px),
-    radial-gradient(circle at 43% 71%, rgba(194, 190, 212, 0.32) 0 1px, transparent 2.5px),
-    radial-gradient(circle at 61% 43%, rgba(126, 132, 164, 0.32) 0 1px, transparent 2.4px),
-    radial-gradient(circle at 78% 62%, rgba(214, 210, 226, 0.34) 0 1px, transparent 2.5px),
-    radial-gradient(circle at 88% 30%, rgba(126, 128, 158, 0.28) 0 1px, transparent 2.4px);
-  filter: blur(0.4px);
-  animation: air-particles-drift 12s linear infinite;
-}
-
 .intro-fade {
   position: absolute;
   z-index: 120;
@@ -1701,9 +1622,6 @@ h1 {
   animation: sp-charge-particles 600ms ease-out both;
 }
 
-.sp-big-damage-charging .stage-air-fog,
-.sp-big-damage-charging .stage-air-rise,
-.sp-big-damage-charging .stage-air-particles,
 .sp-big-damage-charging .task-float-aura,
 .sp-big-damage-charging .task-float-particles {
   animation-play-state: paused !important;
@@ -2290,51 +2208,6 @@ h1 {
   }
 }
 
-@keyframes air-flow-left {
-  0% {
-    transform: translateX(-28px) translateY(0) scale(1);
-  }
-  100% {
-    transform: translateX(42px) translateY(-8px) scale(1.04);
-  }
-}
-
-@keyframes air-flow-right {
-  0% {
-    transform: translateX(34px) translateY(2px) scale(1.02);
-  }
-  100% {
-    transform: translateX(-50px) translateY(-6px) scale(1.06);
-  }
-}
-
-@keyframes air-rise {
-  0% {
-    opacity: 0.1;
-    transform: translateY(24px) scale(0.96);
-  }
-  42% {
-    opacity: 0.18;
-    transform: translateY(-12px) scale(1.04);
-  }
-  100% {
-    opacity: 0.08;
-    transform: translateY(-34px) scale(1.1);
-  }
-}
-
-@keyframes air-particles-drift {
-  0% {
-    transform: translate3d(-18px, 18px, 0);
-  }
-  50% {
-    transform: translate3d(12px, -10px, 0);
-  }
-  100% {
-    transform: translate3d(28px, -28px, 0);
-  }
-}
-
 @keyframes guard-break-card-ready {
   0% {
     transform: translateX(-50%) scale(1);
@@ -2907,17 +2780,11 @@ h1 {
 }
 
 @media (pointer: coarse) {
-  .stage-air-particles,
   .stage-visual-effect-purpleParticles,
   .task-float-particles {
     opacity: 0.12;
   }
 
-  .stage-air-fog {
-    filter: blur(14px);
-  }
-
-  .stage-air-rise,
   .stage-visual-effect-bossLowerMist,
   .stage-visual-effect-bossContactShadow,
   .stage-visual-effect-floorDepthMist {

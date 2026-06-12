@@ -26,12 +26,6 @@ class BattleScene {
         </div>
         <div class="hud-number"><span>COMBO</span><strong data-combo>0</strong></div>
       </section>
-      <div class="stage-air-layer" aria-hidden="true">
-        <div class="stage-air-fog fog-a"></div>
-        <div class="stage-air-fog fog-b"></div>
-        <div class="stage-air-rise"></div>
-        <div class="stage-air-particles"></div>
-      </div>
       <section class="enemy-zone">
         <div class="enemy" data-enemy></div>
         <div class="battle-status" data-battle-status>攻撃チャンス</div>
