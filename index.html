@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+    <title>Flick Guardian Battle</title>
+    <link rel="stylesheet" href="./src/styles.css" />
+  </head>
+  <body>
+    <main id="game-shell" aria-label="Flick Guardian Battle">
+      <div id="game" class="game-frame"></div>
+    </main>
+    <script src="./src/data/gameConfig.js"></script>
+    <script src="./src/data/comboBonusDefinitions.js"></script>
+    <script src="./src/data/stageDefinitions.js"></script>
+    <script src="./src/data/enemyDefinitions.js"></script>
+    <script src="./src/data/taskDefinitions.js"></script>
+    <script src="./src/data/skillDefinitions.js"></script>
+    <script src="./src/data/interferenceDefinitions.js"></script>
+    <script src="./src/utils/direction.js"></script>
+    <script src="./src/utils/random.js"></script>
+    <script src="./src/utils/dom.js"></script>
+    <script src="./src/core/ResponsiveScaler.js"></script>
+    <script src="./src/core/InputManager.js"></script>
+    <script src="./src/core/AudioManager.js"></script>
+    <script src="./src/core/SceneManager.js"></script>
+    <script src="./src/ui/HpBar.js"></script>
+    <script src="./src/ui/Gauge.js"></script>
+    <script src="./src/ui/Hud.js"></script>
+    <script src="./src/ui/SkillCard.js"></script>
+    <script src="./src/ui/ToastMessage.js"></script>
+    <script src="./src/battle/BattleState.js"></script>
+    <script src="./src/battle/EnemyController.js"></script>
+    <script src="./src/battle/GuardController.js"></script>
+    <script src="./src/battle/TaskController.js"></script>
+    <script src="./src/battle/SkillController.js"></script>
+    <script src="./src/battle/SlashEffectController.js"></script>
+    <script src="./src/battle/BossInterferenceController.js"></script>
+    <script src="./src/battle/BossBehaviorScheduler.js"></script>
+    <script src="./src/scenes/TitleScene.js"></script>
+    <script src="./src/scenes/StageSelectScene.js"></script>
+    <script src="./src/scenes/ResultScene.js"></script>
+    <script src="./src/scenes/BattleScene.js"></script>
+    <script src="./src/core/Game.js"></script>
+    <script src="./src/main.js"></script>
+  </body>
+</html>

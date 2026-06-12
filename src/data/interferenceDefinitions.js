@@ -1,0 +1,60 @@
+const interferenceDefinitions = {
+  shrink_task: {
+    id: "shrink_task",
+    name: "小さくなる攻撃",
+    messageTemplate: "{enemyName}の小さくなる攻撃！",
+    type: "taskScale",
+    value: 0.65,
+    duration: 4.0,
+  },
+  ground_rumble: {
+    id: "ground_rumble",
+    name: "地鳴らし！",
+    messageTemplate: "{enemyName}の地鳴らし！",
+    type: "groundRumble",
+    duration: 1.9,
+    windupMs: 1000,
+    screenShake: {
+      durationMs: 320,
+      strength: 8,
+    },
+    taskBounce: {
+      jumpY: -192,
+      firstDropY: 24,
+      secondJumpY: -54,
+      durationMs: 820,
+    },
+    floorFlash: {
+      durationMs: 300,
+      intensity: 1.25,
+    },
+    bossMotion: {
+      durationMs: 1500,
+    },
+  },
+  stone_curse: {
+    id: "stone_curse",
+    name: "石化の呪い！",
+    messageTemplate: "{enemyName}の石化の呪い！",
+    type: "stoneCurse",
+    image: "assets/images/tasks/stone_curse_block.png",
+    requiredTaps: 4,
+    duration: 5.0,
+    crackStages: [
+      { tapCount: 0, className: "stone-curse-stage-0" },
+      { tapCount: 1, className: "stone-curse-stage-1" },
+      { tapCount: 3, className: "stone-curse-stage-2" },
+      { tapCount: 4, className: "stone-curse-break" },
+    ],
+    effects: {
+      shakeOnTap: true,
+      dustOnTap: true,
+      crackBurstOnStageChange: true,
+      finalBurst: true,
+    },
+    comboBreak: false,
+    addGauge: false,
+    dealDamage: false,
+    timePenaltyOnTimeout: 0,
+  },
+};
