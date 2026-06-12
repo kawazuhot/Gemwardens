@@ -6,6 +6,7 @@ class InputManager {
     this.handlers = new Set();
     this.dragHandlers = new Set();
     this.startPoint = null;
+    this.gestureScale = 1;
     this.onPointerDown = this.onPointerDown.bind(this);
     this.onPointerMove = this.onPointerMove.bind(this);
     this.onPointerUp = this.onPointerUp.bind(this);
@@ -44,6 +45,8 @@ class InputManager {
       this.startPoint = null;
       return;
     }
+    event.preventDefault();
+    this.gestureScale = this.getTargetScale();
     this.target.setPointerCapture?.(event.pointerId);
     this.startPoint = {
       x: event.clientX,
@@ -56,20 +59,23 @@ class InputManager {
 
   onPointerMove(event) {
     if (!this.startPoint) return;
+    event.preventDefault();
     this.emitDrag("move", event);
   }
 
   onPointerUp(event) {
     if (!this.startPoint) return;
+    event.preventDefault();
     const dx = event.clientX - this.startPoint.x;
     const dy = event.clientY - this.startPoint.y;
-    const distance = Math.hypot(dx, dy);
-    const scale = this.getTargetScale();
+    const scale = this.gestureScale || 1;
     const gameDx = dx / scale;
     const gameDy = dy / scale;
     const gameDistance = Math.hypot(gameDx, gameDy);
     const duration = performance.now() - this.startPoint.time;
     const startTarget = this.startPoint.target;
+    const startX = this.startPoint.x;
+    const startY = this.startPoint.y;
     this.emitDrag("end", event);
     this.startPoint = null;
     if (gameDistance < this.config.flickMinDistance || duration > this.config.flickMaxDurationMs) return;
@@ -80,8 +86,8 @@ class InputManager {
       distance: gameDistance,
       startTarget,
       endTarget: event.target,
-      startX: this.startPoint.x,
-      startY: this.startPoint.y,
+      startX,
+      startY,
       x: event.clientX,
       y: event.clientY,
     };
@@ -92,7 +98,7 @@ class InputManager {
     if (!this.startPoint) return;
     const dx = event.clientX - this.startPoint.x;
     const dy = event.clientY - this.startPoint.y;
-    const scale = this.getTargetScale();
+    const scale = this.gestureScale || 1;
     const gameDx = dx / scale;
     const gameDy = dy / scale;
     const gameDistance = Math.hypot(gameDx, gameDy);

@@ -1,6 +1,5 @@
 * {
   box-sizing: border-box;
-  -webkit-tap-highlight-color: transparent;
 }
 
 html,
@@ -9,11 +8,9 @@ body {
   height: 100%;
   margin: 0;
   overflow: hidden;
-  touch-action: none;
   background: #050509;
   color: #fff6df;
   font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif;
-  user-select: none;
 }
 
 button {
@@ -25,9 +22,30 @@ button {
   position: fixed;
   inset: 0;
   overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
   background:
     radial-gradient(circle at 50% 30%, rgba(126, 35, 57, 0.25), transparent 34%),
     linear-gradient(180deg, #07070d 0%, #111014 54%, #060507 100%);
+}
+
+#game-shell *,
+#game-shell *::before,
+#game-shell *::after {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#game-shell img,
+#game-shell a,
+#game-shell button {
+  -webkit-user-drag: none;
+  user-drag: none;
 }
 
 .game-frame {
@@ -37,6 +55,7 @@ button {
   width: 720px;
   height: 1280px;
   overflow: hidden;
+  touch-action: none;
   transform-origin: center;
   background:
     radial-gradient(circle at 50% 38%, rgba(150, 26, 48, 0.28), transparent 22%),
@@ -58,22 +77,82 @@ button {
 
 .title-screen,
 .stage-screen,
-.result-screen {
+.result-screen,
+.loading-screen {
   display: grid;
   place-items: center;
   padding: 64px;
 }
 
 .menu-panel,
+.loading-panel,
 .scene-header,
 .stage-list {
   position: relative;
   z-index: 1;
 }
 
-.menu-panel {
+.menu-panel,
+.loading-panel {
   width: 100%;
   text-align: center;
+}
+
+.loading-screen {
+  background:
+    radial-gradient(circle at 50% 42%, rgba(146, 37, 69, 0.24), transparent 28%),
+    radial-gradient(circle at 50% 78%, rgba(235, 185, 92, 0.12), transparent 26%),
+    linear-gradient(180deg, #05050a 0%, #121016 58%, #060506 100%);
+}
+
+.loading-panel h1 {
+  margin: 0 0 48px;
+  font-size: 70px;
+  line-height: 1;
+  color: #fff4ce;
+  text-shadow:
+    0 0 18px rgba(255, 218, 134, 0.45),
+    0 0 42px rgba(144, 60, 190, 0.24);
+}
+
+.loading-meter {
+  width: min(520px, 100%);
+  height: 30px;
+  margin: 0 auto 22px;
+  border: 2px solid rgba(244, 205, 118, 0.78);
+  border-radius: 6px;
+  background: rgba(8, 7, 9, 0.82);
+  box-shadow:
+    inset 0 0 14px rgba(0, 0, 0, 0.75),
+    0 0 18px rgba(236, 190, 90, 0.18);
+  overflow: hidden;
+}
+
+.loading-meter-fill {
+  width: 0%;
+  height: 100%;
+  background: linear-gradient(90deg, #c46b17 0%, #ffe56f 55%, #fff8cc 100%);
+  box-shadow: 0 0 18px rgba(255, 225, 102, 0.58);
+  transition: width 140ms ease-out;
+}
+
+.loading-status {
+  min-height: 42px;
+  margin: 0 0 38px;
+  font-size: 24px;
+  color: rgba(255, 242, 198, 0.9);
+  text-shadow: 0 0 14px rgba(0, 0, 0, 0.9);
+}
+
+.loading-start-button:disabled {
+  cursor: default;
+  opacity: 0.55;
+  filter: grayscale(0.35);
+  animation: none;
+}
+
+.loading-ready .loading-start-button:not(:disabled) {
+  animation: title-button-pulse 1.8s ease-in-out infinite;
 }
 
 .eyebrow {

@@ -7,6 +7,29 @@ class TaskController {
     this.effects = {};
     this.stoneCurse = null;
     this.stoneCurseTimer = 0;
+    this.successTimer = 0;
+    this.multiHitTimer = 0;
+    this.rumbleTimer = 0;
+    this.inputRect = null;
+    this.createBaseElements();
+  }
+
+  createBaseElements() {
+    this.auraElement = document.createElement("div");
+    this.auraElement.className = "task-float-aura";
+    this.particlesElement = document.createElement("div");
+    this.particlesElement.className = "task-float-particles";
+    this.taskElement = document.createElement("div");
+    this.taskImage = document.createElement("img");
+    this.taskImage.draggable = false;
+    this.taskImage.onerror = () => this.renderCssFallback();
+    this.taskSpan = document.createElement("span");
+  }
+
+  ensureBaseElements() {
+    if (this.auraElement.parentElement !== this.slot) {
+      this.slot.append(this.auraElement, this.particlesElement, this.taskElement);
+    }
   }
 
   next() {
@@ -17,36 +40,38 @@ class TaskController {
   }
 
   render() {
-    this.slot.replaceChildren();
+    this.ensureBaseElements();
     this.slot.style.setProperty("--task-scale", this.effects.taskScale ?? 1);
     this.slot.style.setProperty("--task-drag-x", "0px");
     this.slot.style.setProperty("--task-drag-y", "0px");
-    const aura = document.createElement("div");
-    aura.className = "task-float-aura";
-    const particles = document.createElement("div");
-    particles.className = "task-float-particles";
-    const task = document.createElement("div");
-    task.className = `task-object ${this.current.visualType === "image" ? "image-task" : "css-stone-arrow"}`;
-    task.style.setProperty("--task-rotate", `${directionAngles[this.current.direction]}deg`);
-    task.setAttribute("aria-label", `${this.current.name} ${directionLabel(this.current.direction)}`);
+    this.taskElement.className = `task-object ${this.current.visualType === "image" ? "image-task" : "css-stone-arrow"}`;
+    this.taskElement.style.setProperty("--task-rotate", `${directionAngles[this.current.direction]}deg`);
+    this.taskElement.setAttribute("aria-label", `${this.current.name} ${directionLabel(this.current.direction)}`);
     if (this.current.visualType === "image") {
-      const image = document.createElement("img");
-      image.src = this.current.image;
-      image.alt = this.current.name;
-      image.draggable = false;
-      image.onerror = () => this.renderCssFallback(task);
-      task.append(image);
+      if (this.taskImage.src !== new URL(this.current.image, window.location.href).href) {
+        this.taskImage.src = this.current.image;
+      }
+      this.taskImage.alt = this.current.name;
+      if (this.taskImage.parentElement !== this.taskElement || this.taskElement.childElementCount !== 1) {
+        this.taskElement.replaceChildren(this.taskImage);
+      }
     } else {
-      task.innerHTML = "<span></span>";
+      if (this.taskSpan.parentElement !== this.taskElement || this.taskElement.childElementCount !== 1) {
+        this.taskElement.replaceChildren(this.taskSpan);
+      }
     }
-    this.slot.append(aura, particles, task);
     if (this.stoneCurse?.isActive) this.renderStoneCurseBlock();
+    this.updateInputRect();
   }
 
-  renderCssFallback(task) {
-    task.className = "task-object css-stone-arrow";
-    task.replaceChildren();
-    task.innerHTML = "<span></span>";
+  renderCssFallback() {
+    this.taskElement.className = "task-object css-stone-arrow";
+    this.taskElement.replaceChildren(this.taskSpan);
+    this.updateInputRect();
+  }
+
+  updateInputRect() {
+    this.inputRect = this.slot.getBoundingClientRect();
   }
 
   previewDrag(drag) {
@@ -81,24 +106,25 @@ class TaskController {
 
   isPointInInputArea(clientX, clientY) {
     if (clientX === undefined || clientY === undefined) return false;
-    const rect = this.slot.getBoundingClientRect();
+    const rect = this.inputRect ?? this.slot.getBoundingClientRect();
     return clientX >= rect.left && clientX <= rect.right && clientY >= rect.top && clientY <= rect.bottom;
   }
 
   consumeSuccess() {
     if (this.isStoneCurseActive()) return;
     this.resetDrag();
+    window.clearTimeout(this.successTimer);
     this.slot.classList.remove("task-success");
-    void this.slot.offsetWidth;
     this.slot.classList.add("task-success");
+    this.successTimer = window.setTimeout(() => this.slot.classList.remove("task-success"), 90);
     this.next();
   }
 
   playMultiHitShake() {
+    window.clearTimeout(this.multiHitTimer);
     this.slot.classList.remove("task-multi-hit-shake");
-    void this.slot.offsetWidth;
     this.slot.classList.add("task-multi-hit-shake");
-    window.setTimeout(() => this.slot.classList.remove("task-multi-hit-shake"), 260);
+    this.multiHitTimer = window.setTimeout(() => this.slot.classList.remove("task-multi-hit-shake"), 220);
   }
 
   startStoneCurse(definition, callbacks = {}) {
@@ -229,8 +255,12 @@ class TaskController {
 
   clearDisplay() {
     window.clearTimeout(this.stoneCurseTimer);
+    window.clearTimeout(this.successTimer);
+    window.clearTimeout(this.multiHitTimer);
+    window.clearTimeout(this.rumbleTimer);
     this.stoneCurse = null;
     this.current = null;
+    this.inputRect = null;
     this.resetDrag();
     this.slot.className = "task-slot";
     this.slot.replaceChildren();
@@ -241,10 +271,10 @@ class TaskController {
     this.slot.style.setProperty("--rumble-drop-y", `${config.firstDropY ?? 8}px`);
     this.slot.style.setProperty("--rumble-second-jump-y", `${config.secondJumpY ?? -18}px`);
     this.slot.style.setProperty("--rumble-duration", `${config.durationMs ?? 820}ms`);
+    window.clearTimeout(this.rumbleTimer);
     this.slot.classList.remove("task-ground-rumble");
-    void this.slot.offsetWidth;
     this.slot.classList.add("task-ground-rumble");
-    window.setTimeout(() => this.slot.classList.remove("task-ground-rumble"), config.durationMs ?? 820);
+    this.rumbleTimer = window.setTimeout(() => this.slot.classList.remove("task-ground-rumble"), config.durationMs ?? 820);
   }
 
   setEffect(type, value) {

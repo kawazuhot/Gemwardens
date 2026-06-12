@@ -5,6 +5,7 @@ class TitleScene {
   }
 
   mount(root) {
+    this.context.game.setGameState("title");
     root.className = "game-frame title-screen";
     root.innerHTML = `
       <section class="menu-panel">

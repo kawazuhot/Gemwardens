@@ -3,8 +3,9 @@ class SlashEffectController {
     this.root = root;
     this.layer = root.querySelector("[data-slash-layer]");
     this.config = config;
-    this.effectScale = navigator.maxTouchPoints > 0 ? 0.35 : 1;
-    this.maxChildren = navigator.maxTouchPoints > 0 ? 42 : 90;
+    this.isTouchDevice = navigator.maxTouchPoints > 0;
+    this.effectScale = this.isTouchDevice ? 0.18 : 1;
+    this.maxChildren = this.isTouchDevice ? 24 : 90;
   }
 
   playSlash({ direction = "right", power = "small", angleOffset = 0 } = {}) {
@@ -12,7 +13,11 @@ class SlashEffectController {
     const settings = this.config[power] ?? this.config.small;
     const slashCount = power === "large" ? 3 : 1;
     for (let i = 0; i < slashCount; i += 1) {
-      window.setTimeout(() => this.createSlash(direction, power, settings, i, angleOffset), i * 80);
+      if (i === 0) {
+        this.createSlash(direction, power, settings, i, angleOffset);
+      } else {
+        window.setTimeout(() => this.createSlash(direction, power, settings, i, angleOffset), i * 80);
+      }
     }
     const impactDelay = Math.min(90, settings.durationMs * 0.22);
     window.setTimeout(() => this.createImpactParticles(power, settings), impactDelay);
@@ -123,7 +128,8 @@ class SlashEffectController {
   }
 
   scaledCount(count, min = 1) {
-    return Math.max(min, Math.round(count * this.effectScale));
+    const mobileMin = this.isTouchDevice ? Math.min(min, 1) : min;
+    return Math.max(mobileMin, Math.round(count * this.effectScale));
   }
 
   pruneLayer() {

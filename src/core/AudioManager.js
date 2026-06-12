@@ -5,7 +5,9 @@ class AudioManager {
     this.htmlPools = {};
     this.indices = {};
     this.buffers = {};
+    this.audioData = {};
     this.loading = {};
+    this.preloadTimers = [];
     this.context = null;
     this.unlocked = false;
     this.load();
@@ -39,10 +41,15 @@ class AudioManager {
   }
 
   unlock() {
-    if (this.unlocked) return;
+    if (this.unlocked) return Promise.resolve();
     this.unlocked = true;
     this.resumeContext();
-    Object.keys(this.sources).forEach((id) => this.loadBuffer(id));
+    const primePromise = this.primeHtmlAudio();
+    Object.keys(this.sources).forEach((id, index) => {
+      const timer = window.setTimeout(() => this.loadBuffer(id), index * 90);
+      this.preloadTimers.push(timer);
+    });
+    return primePromise;
   }
 
   resumeContext() {
@@ -57,11 +64,13 @@ class AudioManager {
   loadBuffer(id) {
     if (!this.context || this.buffers[id] !== undefined || this.loading[id]) return;
     const src = this.sources[id];
-    this.loading[id] = fetch(src)
-      .then((response) => {
-        if (!response.ok) throw new Error(`Audio load failed: ${src}`);
-        return response.arrayBuffer();
-      })
+    const dataPromise = this.audioData[id]
+      ? Promise.resolve(this.audioData[id].slice(0))
+      : fetch(src).then((response) => {
+          if (!response.ok) throw new Error(`Audio load failed: ${src}`);
+          return response.arrayBuffer();
+        });
+    this.loading[id] = dataPromise
       .then((data) => this.context.decodeAudioData(data))
       .then((buffer) => {
         this.buffers[id] = buffer;
@@ -72,6 +81,57 @@ class AudioManager {
       .finally(() => {
         this.loading[id] = null;
       });
+  }
+
+  preloadFiles(onProgress = () => {}) {
+    const entries = Object.entries(this.sources);
+    if (!entries.length) {
+      onProgress(1, { loaded: 0, total: 0 });
+      return Promise.resolve([]);
+    }
+    let loaded = 0;
+    const total = entries.length;
+    const mark = (result) => {
+      loaded += 1;
+      onProgress(loaded / total, { loaded, total, result });
+      return result;
+    };
+    return Promise.allSettled(
+      entries.map(([id, src]) =>
+        fetch(src)
+          .then((response) => {
+            if (!response.ok) throw new Error(`Audio preload failed: ${src}`);
+            return response.arrayBuffer();
+          })
+          .then((data) => {
+            this.audioData[id] = data;
+            return { id, src, ok: true };
+          })
+          .then(mark, (error) => mark({ id, src, ok: false, error })),
+      ),
+    );
+  }
+
+  primeHtmlAudio() {
+    const attempts = Object.values(this.htmlPools)
+      .map((pool) => pool[0])
+      .filter(Boolean)
+      .map((audio) => {
+        audio.muted = true;
+        audio.volume = 0;
+        const promise = audio.play();
+        if (!promise?.then) return Promise.resolve();
+        return promise
+          .then(() => {
+            audio.pause();
+            audio.currentTime = 0;
+            audio.muted = false;
+          })
+          .catch(() => {
+            audio.muted = false;
+          });
+      });
+    return Promise.allSettled(attempts);
   }
 
   play(id, volume = 1) {

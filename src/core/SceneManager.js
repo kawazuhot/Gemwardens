@@ -10,5 +10,6 @@ class SceneManager {
     this.root.replaceChildren();
     this.scene = new SceneClass(this.context, params);
     this.scene.mount(this.root);
+    this.context.game.disableDraggableElements(this.root);
   }
 }

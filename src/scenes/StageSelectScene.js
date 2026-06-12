@@ -5,6 +5,7 @@ class StageSelectScene {
   }
 
   mount(root) {
+    this.context.game.setGameState("stageSelect");
     root.className = "game-frame stage-screen";
     const stages = stageDefinitions
       .map(

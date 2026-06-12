@@ -6,6 +6,7 @@ class ResultScene {
   }
 
   mount(root) {
+    this.context.game.setGameState("result");
     const { result, stageId, state } = this.params;
     root.className = `game-frame result-screen ${result}`;
     const isClear = result === "clear";
